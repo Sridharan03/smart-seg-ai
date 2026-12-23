@@ -80,7 +80,6 @@ Matplotlib
 
 *Deployment
 
-Railway,
 Render
 
 ---

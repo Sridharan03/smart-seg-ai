@@ -1,0 +1,97 @@
+<%- include('partials/header', { pageTitle: 'Customers', currentPath }) %>
+
+<div class="page-header">
+  <h1>Customer Table</h1>
+  <p>All customers with segment labels — filter by segment or search by ID</p>
+</div>
+
+<!-- FILTER -->
+<div class="card" style="margin-bottom:18px">
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <span style="font-size:13px;font-weight:600;color:#6b7280">Filter by segment:</span>
+    <div class="filter-row" style="margin:0">
+      <% for (const seg of segments_list) { %>
+      <a href="/customers?segment=<%= encodeURIComponent(seg) %>"
+         class="filter-btn <%= active_segment === seg ? 'active' : '' %>"
+         <% if (seg !== 'All') { %>
+         style="border-color:<%= segment_colors[seg] %>;color:<%= active_segment === seg ? segment_colors[seg] : '#6b7280' %>;<%= active_segment === seg ? 'background:' + segment_colors[seg] + '18' : '' %>"
+         <% } %>>
+        <%= seg %>
+      </a>
+      <% } %>
+    </div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <form method="get" action="/customers" style="display:flex;gap:8px;width:100%;max-width:320px">
+      <input type="hidden" name="segment" value="<%= active_segment %>"/>
+      <input type="text" name="search" value="<%= search_query || '' %>" placeholder="Search by Customer ID..." style="flex:1"/>
+      <button type="submit" class="btn" style="padding:8px 16px;font-size:13px">Search</button>
+    </form>
+    <span style="align-self:center;font-size:13px;color:#6b7280">
+      <%= total %> customer<%= total !== 1 ? 's' : '' %>
+      <% if (total > records.length) { %>
+        (showing <%= showingFrom %>–<%= showingTo %>)
+      <% } %>
+    </span>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Gender</th>
+          <th>Age</th>
+          <th>Income (k INR)</th>
+          <th>Spending Score</th>
+          <th>Segment</th>
+          <th>Recommended Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const r of records) { %>
+        <tr>
+          <td><strong><%= r.CustomerID %></strong></td>
+          <td><%= r.Gender %></td>
+          <td><%= r.Age %></td>
+          <td>₹<%= r['Annual Income (k$)'] %>k</td>
+          <td>
+            <span style="display:inline-flex;align-items:center;gap:5px">
+              <%= r['Spending Score (1-100)'] %>
+              <span style="display:inline-block;width:<%= r['Spending Score (1-100)'] > 0 ? r['Spending Score (1-100)'] * 0.5 : 1 %>px;height:5px;background:<%= segment_colors[r.Segment] %>;border-radius:3px;max-width:50px"></span>
+            </span>
+          </td>
+          <td>
+            <span class="pill" style="background:<%= segment_colors[r.Segment] %>22;color:<%= segment_colors[r.Segment] %>">
+              <%= r.Segment %>
+            </span>
+          </td>
+          <td style="font-size:12px;color:#6b7280"><%= segment_actions[r.Segment] %></td>
+        </tr>
+        <% } %>
+        <% if (records.length === 0) { %>
+        <tr><td colspan="7" style="text-align:center;color:#6b7280;padding:32px">No customers found.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (totalPages > 1) { %>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)">
+    <span>Page <%= page %> of <%= totalPages %></span>
+    <div style="display:flex;gap:8px">
+      <% if (page > 1) { %>
+      <a class="filter-btn" href="/customers?segment=<%= encodeURIComponent(active_segment) %><%= search_query ? '&search=' + encodeURIComponent(search_query) : '' %>&page=<%= page - 1 %>">Previous</a>
+      <% } %>
+      <% if (page < totalPages) { %>
+      <a class="filter-btn" href="/customers?segment=<%= encodeURIComponent(active_segment) %><%= search_query ? '&search=' + encodeURIComponent(search_query) : '' %>&page=<%= page + 1 %>">Next</a>
+      <% } %>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

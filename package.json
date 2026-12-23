@@ -1,0 +1,21 @@
+{
+  "name": "smart-segmentation-dashboard",
+  "version": "1.0.0",
+  "description": "Mall Customer Segmentation Dashboard using K-Means Clustering (migrated from Flask to Express + EJS)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check ml.js && node --check server.js",
+    "lint": "node --check ml.js && node --check server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}

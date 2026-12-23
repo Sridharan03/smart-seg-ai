@@ -1,7 +1,5 @@
-{% extends "base.html" %}
-{% block title %}Business Impact{% endblock %}
+<%- include('partials/header', { pageTitle: 'Business Impact', currentPath }) %>
 
-{% block content %}
 <style>
 .impact-banner { background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:20px 24px; margin-bottom:24px; }
 .impact-banner p { font-size:13px; color:var(--muted); line-height:1.7; margin:0; }
@@ -62,30 +60,30 @@
     <div class="impact-number">Impact 01</div>
     <div class="impact-title">Increased Efficiency</div>
     <div class="impact-desc">Premium or segment-specific campaigns become more efficient when you target only the customers who match the offer.</div>
-    <div class="impact-metric">{{ efficiency_waste_pct }}%</div>
+    <div class="impact-metric"><%= efficiency_waste_pct %>%</div>
     <div class="impact-sub">potential waste avoided in a VIP-only premium campaign</div>
     <div class="impact-detail">
-      Out of {{ total }} customers, only {{ vip_count }} are in the VIP segment. Sending a premium offer to everyone would waste {{ wrong_offer_count }} sends on non-VIP customers.
+      Out of <%= total %> customers, only <%= vip_count %> are in the VIP segment. Sending a premium offer to everyone would waste <%= wrong_offer_count %> sends on non-VIP customers.
     </div>
   </div>
   <div class="impact-card" style="--ic:#378ADD">
     <div class="impact-number">Impact 02</div>
     <div class="impact-title">Retention Growth</div>
     <div class="impact-desc">At-risk customers can be identified early and moved into a win-back flow before disengagement becomes permanent.</div>
-    <div class="impact-metric">{{ at_risk_count }}</div>
+    <div class="impact-metric"><%= at_risk_count %></div>
     <div class="impact-sub">at-risk customers currently identified</div>
     <div class="impact-detail">
-      That is {{ at_risk_pct }}% of the active dataset. These customers are the clearest short-term retention opportunity in the current segmentation output.
+      That is <%= at_risk_pct %>% of the active dataset. These customers are the clearest short-term retention opportunity in the current segmentation output.
     </div>
   </div>
   <div class="impact-card" style="--ic:#7F77DD">
     <div class="impact-number">Impact 03</div>
     <div class="impact-title">Scalability</div>
     <div class="impact-desc">The current pipeline can retrain on new uploads and score new customers quickly without changing the dashboard workflow.</div>
-    <div class="impact-metric">{{ pred_ms }} ms</div>
+    <div class="impact-metric"><%= pred_ms %> ms</div>
     <div class="impact-sub">average prediction time per customer</div>
     <div class="impact-detail">
-      The active model is <strong>{{ model_variant }}</strong> using {{ feature_count }} features and is currently processing a dataset of {{ total }} customers.
+      The active model is <strong><%= model_variant %></strong> using <%= feature_count %> features and is currently processing a dataset of <%= total %> customers.
     </div>
   </div>
 </div>
@@ -98,21 +96,21 @@
 <div class="compare-grid">
   <div class="compare-card" style="background:#fef2f2;border-color:#fecaca">
     <div class="compare-title" style="color:#991b1b">Without Segmentation - Blanket Premium Campaign</div>
-    <div class="compare-big" style="color:#dc2626">{{ efficiency_waste_pct }}%</div>
+    <div class="compare-big" style="color:#dc2626"><%= efficiency_waste_pct %>%</div>
     <div class="compare-sub" style="color:#991b1b">of sends would miss the intended VIP audience</div>
-    {% for s in cluster_stats %}
+    <% for (const s of cluster_stats) { %>
     <div class="waste-row">
-      <span class="row-label">{{ s.name }} ({{ s.n }})</span>
+      <span class="row-label"><%= s.name %> (<%= s.n %>)</span>
       <div class="row-track">
-        <div class="row-fill" style="width:{{ (s.n / total * 100) | round(1) if total else 0 }}%;background:{{ s.color }}"></div>
+        <div class="row-fill" style="width:<%= total ? (s.n / total * 100).toFixed(1) : 0 %>%;background:<%= s.color %>"></div>
       </div>
-      <span class="row-val" style="color:{% if s.name == 'VIP Customers' %}#166534{% else %}#991b1b{% endif %}">
-        {% if s.name == 'VIP Customers' %}OK{% else %}MISS{% endif %}
+      <span class="row-val" style="color:<%= s.name === 'VIP Customers' ? '#166534' : '#991b1b' %>">
+        <%= s.name === 'VIP Customers' ? 'OK' : 'MISS' %>
       </span>
     </div>
-    {% endfor %}
+    <% } %>
     <div style="margin-top:12px;font-size:12px;color:#991b1b;font-weight:600">
-      {{ wrong_offer_count }} of {{ total }} customers would receive the wrong premium offer.
+      <%= wrong_offer_count %> of <%= total %> customers would receive the wrong premium offer.
     </div>
   </div>
 
@@ -120,30 +118,30 @@
     <div class="compare-title" style="color:#166534">With Segmentation - Correct Audience Targeting</div>
     <div class="compare-big" style="color:#16a34a">100%</div>
     <div class="compare-sub" style="color:#166534">each segment can receive its own matching offer</div>
-    {% for s in cluster_stats %}
+    <% for (const s of cluster_stats) { %>
     <div class="waste-row">
-      <span class="row-label">{{ s.name }} ({{ s.n }})</span>
+      <span class="row-label"><%= s.name %> (<%= s.n %>)</span>
       <div class="row-track">
-        <div class="row-fill" style="width:100%;background:{{ s.color }}"></div>
+        <div class="row-fill" style="width:100%;background:<%= s.color %>"></div>
       </div>
       <span class="row-val" style="color:#166534">OK</span>
     </div>
-    {% endfor %}
+    <% } %>
     <div style="margin-top:12px;font-size:12px;color:#166534;font-weight:600">
-      All {{ total }} customers can be mapped to a segment-specific campaign.
+      All <%= total %> customers can be mapped to a segment-specific campaign.
     </div>
   </div>
 </div>
 
 <div class="card" style="margin-bottom:8px">
   <div class="card-title">Revenue Contribution by Segment</div>
-  {% for s in cluster_stats %}
+  <% for (const s of cluster_stats) { %>
   <div class="seg-row">
-    <span class="row-label">{{ s.name }}</span>
-    <div class="row-track"><div class="row-fill" style="width:{{ seg_rev[s.name] }}%;background:{{ s.color }}"></div></div>
-    <span class="row-val">{{ seg_rev[s.name] }}%</span>
+    <span class="row-label"><%= s.name %></span>
+    <div class="row-track"><div class="row-fill" style="width:<%= seg_rev[s.name] %>%;background:<%= s.color %>"></div></div>
+    <span class="row-val"><%= seg_rev[s.name] %>%</span>
   </div>
-  {% endfor %}
+  <% } %>
   <div style="margin-top:10px;font-size:12px;color:var(--muted);line-height:1.55">
     Revenue share here is calculated from the current dataset using an income x spending-score proxy, so it updates after retraining.
   </div>
@@ -155,7 +153,7 @@
 </div>
 
 <div class="alert-box">
-  <div class="alert-head">{{ at_risk_count }} At-Risk / Churn customers identified in the current dataset</div>
+  <div class="alert-head"><%= at_risk_count %> At-Risk / Churn customers identified in the current dataset</div>
   <div class="alert-body">
     These customers are the most urgent retention opportunity right now. The count and segment averages below come from the live trained dataset, not a fixed demo snapshot.
   </div>
@@ -189,12 +187,12 @@
 </div>
 
 <div class="scale-grid">
-  <div class="scale-box"><div class="scale-val">{{ total }}</div><div class="scale-key">Customers in current dataset</div></div>
-  <div class="scale-box"><div class="scale-val">{{ pred_ms }} ms</div><div class="scale-key">Average prediction time</div></div>
-  <div class="scale-box"><div class="scale-val">{{ pred_per_sec }}</div><div class="scale-key">Predictions per second</div></div>
+  <div class="scale-box"><div class="scale-val"><%= total %></div><div class="scale-key">Customers in current dataset</div></div>
+  <div class="scale-box"><div class="scale-val"><%= pred_ms %> ms</div><div class="scale-key">Average prediction time</div></div>
+  <div class="scale-box"><div class="scale-val"><%= pred_per_sec %></div><div class="scale-key">Predictions per second</div></div>
   <div class="scale-box"><div class="scale-val">5</div><div class="scale-key">Segments in active model</div></div>
-  <div class="scale-box"><div class="scale-val">{{ model_variant }}</div><div class="scale-key">Active clustering model</div></div>
-  <div class="scale-box"><div class="scale-val">{{ trained_at or 'Live' }}</div><div class="scale-key">Last trained timestamp</div></div>
+  <div class="scale-box"><div class="scale-val"><%= model_variant %></div><div class="scale-key">Active clustering model</div></div>
+  <div class="scale-box"><div class="scale-val"><%= trained_at || 'Live' %></div><div class="scale-key">Last trained timestamp</div></div>
 </div>
 
 <div class="card" style="margin-bottom:18px">
@@ -221,8 +219,8 @@
 </div>
 
 <script>
-const STATS = {{ cluster_stats | tojson }};
-const TOTAL = {{ total }};
+const STATS = <%- JSON.stringify(cluster_stats) %>;
+const TOTAL = <%- JSON.stringify(total) %>;
 
 new Chart(document.getElementById('retChart'), {
   type: 'bar',
@@ -266,11 +264,12 @@ new Chart(document.getElementById('scaleChart'), {
       legend: { position: 'right', labels: { font: { size: 11 }, boxWidth: 12 } },
       tooltip: {
         callbacks: {
-          label: (ctx) => ` ${ctx.label}: ${ctx.parsed} customers (${Math.round((ctx.parsed / TOTAL) * 100)}%)`
+          label: (ctx) => ` ${ctx.label}: ${ctx.parsed} customers (${TOTAL ? Math.round((ctx.parsed / TOTAL) * 100) : 0}%)`
         }
       }
     }
   }
 });
 </script>
-{% endblock %}
+
+<%- include('partials/footer') %>

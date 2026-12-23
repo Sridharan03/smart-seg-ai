@@ -1,0 +1,5 @@
+{
+  "name": "SmartSegment - Customer Segmentation",
+  "description": "Interactive E-Commerce Behavioural Customer Segmentation dashboard powered by K-Means clustering (k=5), RFM metrics, live customer prediction, and CSV dataset retraining.",
+  "requestFramePermissions": []
+}

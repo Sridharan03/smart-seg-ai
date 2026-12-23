@@ -1,12 +1,14 @@
 services:
   - type: web
-    name: mall-segmentation-dashboard
-    env: python
-
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn --workers 1 --threads 4 --timeout 120 app:app
-    healthCheckPath: /
+    name: smart-segmentation-dashboard
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
     envVars:
+      - key: NODE_ENV
+        value: production
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_MODEL
